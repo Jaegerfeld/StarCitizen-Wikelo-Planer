@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.8.0] – 2026-11-30
+
+### Geändert
+- **Neben „Bestand laden“ steht, welche Datei es war.** Nach dem Laden „✓ Geladen: „SC_Wikelo_Bestand.json“ (30.11., 21:10) · 42 Ressourcen“, nach dem Speichern „✓ Gespeichert in „…““ bzw. „✓ Heruntergeladen als „…““. Die Zeile bleibt nach dem Neuladen der Seite stehen; eine unlesbare Datei steht dort mit ⚠ und ihrem Namen. Einen vollständigen Pfad zeigt kein Browser an, sichtbar ist der Dateiname.
+- Eine unlesbare Datei wird nicht mehr als Speicherort gemerkt; „Bestand speichern“ schreibt dann nicht in sie hinein.
+
 ## [1.7.2] – 2026-11-26
 
 ### Geändert

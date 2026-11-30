@@ -592,6 +592,7 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
 .modal-foot{padding:10px 16px;border-top:1px solid var(--w-line);text-align:right;font-size:12.5px}
 /* Responsive overrides at the very end so they override the base rules */
 .controls{gap:8px 10px}
+.invfile{overflow-wrap:anywhere}
 .wgrp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:6px 10px;border:1px solid var(--w-line);border-radius:10px;background:var(--w-panel2)}
 .wlbl{font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--w-dim)}
 .wsep{width:8px}
@@ -639,6 +640,7 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
     <div class="wgrp" id="grpInv" role="group" aria-labelledby="wgInv"><span class="wlbl" id="wgInv" data-i18n="grpInv">Bestand</span>
       <button class="btn prim" id="btnSave" data-i18n="btnSave" data-i18n-title="btnSaveTitle" title="Klick: speichern · Rechtsklick: Speicherort neu wählen">💾 Bestand speichern</button>
       <button class="btn" id="btnLoad" data-i18n="btnLoad">📂 Bestand laden</button>
+      <span class="meta invfile" id="invFile" role="status"></span>
       <span class="wsep" aria-hidden="true"></span>
       <button class="btn danger" id="btnReset" data-i18n="btnReset">leeren</button>
       <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
@@ -743,7 +745,8 @@ const I18N = {
     toastRefreshFail:'GitHub nicht erreichbar – bestehende Daten bleiben',
     toastBpFail:'Baupläne (star-head) nicht erreichbar',
     toastSaved:'Bestand gespeichert', toastLoaded:'Bestand geladen: {n} Ressourcen',
-    toastBadFile:'Ungültige Datei (kein Bestand-JSON)', toastPreload:'Bestand aus SC_Wikelo_Bestand.json vorgeladen',
+    toastBadFile:'Ungültige Datei (kein Bestand-JSON)',
+    ldLoaded:'✓ Geladen: „{f}“ ({d}) · {n} Ressourcen', ldSaved:'✓ Gespeichert in „{f}“ ({d})', ldDown:'✓ Heruntergeladen als „{f}“ ({d})', ldBad:'⚠ „{f}“ nicht lesbar (kein Bestand-JSON)', toastPreload:'Bestand aus SC_Wikelo_Bestand.json vorgeladen',
     loading:'⏳ lädt…', metaBuilt:'gebaut {d}', metaRefreshed:'GitHub-Stand {d}',
     metaLine:'Patch {patch} · Daten {data} · {no} Angebote · {ni} Ressourcen · {fresh}' },
   en:{ modeEffort:'By effort', modeGroup:'By category', repLabel:'My Wikelo reputation:',
@@ -773,7 +776,8 @@ const I18N = {
     toastRefreshFail:'GitHub unreachable – existing data kept',
     toastBpFail:'Blueprints (star-head) unreachable',
     toastSaved:'Stock saved', toastLoaded:'Stock loaded: {n} resources',
-    toastBadFile:'Invalid file (not a stock JSON)', toastPreload:'Stock preloaded from SC_Wikelo_Bestand.json',
+    toastBadFile:'Invalid file (not a stock JSON)',
+    ldLoaded:'✓ Loaded: “{f}” ({d}) · {n} resources', ldSaved:'✓ Saved to “{f}” ({d})', ldDown:'✓ Downloaded as “{f}” ({d})', ldBad:'⚠ “{f}” not readable (not a stock JSON)', toastPreload:'Stock preloaded from SC_Wikelo_Bestand.json',
     loading:'⏳ loading…', metaBuilt:'built {d}', metaRefreshed:'GitHub build {d}',
     metaLine:'patch {patch} · data {data} · {no} offers · {ni} resources · {fresh}' }
 };
@@ -1098,7 +1102,13 @@ function updateAcqCount(){
   el.title = orphans.length? t('acqOrphan',{n:orphans.length})+': '+orphans.join(', ') : '';
 }
 // Re-render inventory, offers and acquired count
-function rerenderAll(){ renderRes(); renderOffers(); updateAcqCount(); }
+function rerenderAll(){ renderRes(); renderOffers(); updateAcqCount(); renderInvFile(); }
+// Which stock file was loaded or written last (browsers give the name only, no full path).
+let INVERR='';
+function fileNote(act,f,n){ INVERR=''; pref.invFile={act,f,n:n||0,t:new Date().toISOString()}; savePref(); renderInvFile(); }
+function renderInvFile(){ const el=$('#invFile'); if(!el) return; const x=pref.invFile;
+  const d=x?new Date(x.t).toLocaleString(LANG==='en'?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  el.textContent=INVERR?t('ldBad',{f:INVERR}):!x||!x.f?'':t(x.act==='save'?'ldSaved':x.act==='down'?'ldDown':'ldLoaded',{f:x.f,d,n:x.n}); }
 
 // ---- Quick entry (command bar) ----
 let quickMatches=[], quickIndex=0;
@@ -1223,9 +1233,10 @@ function buildSaveObject(){ return {schema:2, inventory:inv, acquired:acq}; }
 function downloadStock(text){
   const blob=new Blob([text],{type:'application/json'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download='SC_Wikelo_Bestand.json';
+  a.href=url; a.download='SC_Wikelo_Bestand.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  fileNote('down','SC_Wikelo_Bestand.json');
   toast(t('toastSaved'));
 }
 // Save the inventory to the chosen file; a cancelled dialog does nothing, other errors fall back to download
@@ -1235,7 +1246,7 @@ async function saveStock(){
     try{
       if(!fileHandle) fileHandle=await window.showSaveFilePicker({suggestedName:'SC_Wikelo_Bestand.json', types:FS_TYPES});
       const w=await fileHandle.createWritable(); await w.write(text); await w.close();
-      toast(t('toastSaved')); return;
+      fileNote('save',fileHandle.name); toast(t('toastSaved')); return;
     }catch(err){
       fileHandle=null;
       if(err && err.name==='AbortError') return;   // user cancelled the dialog -> do NOT download
@@ -1245,7 +1256,7 @@ async function saveStock(){
   downloadStock(text);
 }
 // Parse a loaded inventory file (v2 or old flat format), replace inventory and acquired marks
-function applyLoaded(text){
+function applyLoaded(text,name){
   try{
     const o=JSON.parse(text);
     if(typeof o!=='object'||o===null||Array.isArray(o)) throw 0;
@@ -1257,8 +1268,9 @@ function applyLoaded(text){
       if(v && typeof v==='object') acq[k]={reward:v.reward||k, ts:v.ts||''};
       else if(v) acq[k]={reward:k, ts:''};
     }
-    saveInv(); saveAcq(); rerenderAll(); toast(t('toastLoaded',{n:Object.keys(inv).length}));
-  }catch(err){ toast(t('toastBadFile')); }
+    saveInv(); saveAcq(); fileNote('load',name||'',Object.keys(inv).length); rerenderAll(); toast(t('toastLoaded',{n:Object.keys(inv).length}));
+    return true;
+  }catch(err){ INVERR=name||'?'; renderInvFile(); toast(t('toastBadFile')); return false; }
 }
 // Load an inventory file via the File System Access API, else via the hidden file input
 async function loadStock(){
@@ -1266,7 +1278,7 @@ async function loadStock(){
     try{
       const [h]=await window.showOpenFilePicker({types:FS_TYPES, multiple:false});
       const f=await h.getFile(); const text=await f.text();
-      applyLoaded(text); fileHandle=h;   // remember the file -> saving writes back to it
+      if(applyLoaded(text,h.name)) fileHandle=h;   // remember a good file -> saving writes back to it
       return;
     }catch(err){ if(err && err.name==='AbortError') return; /* otherwise: fallback */ }
   }
@@ -1278,7 +1290,7 @@ $('#btnLoad').addEventListener('click', loadStock);
 $('#fileInput').addEventListener('change', e=>{   // fallback without File System Access API
   const f=e.target.files[0]; if(!f) return;
   const rd=new FileReader();
-  rd.onload=()=>applyLoaded(rd.result);
+  rd.onload=()=>applyLoaded(rd.result,f.name);
   rd.readAsText(f); e.target.value='';
 });
 $('#btnReset').addEventListener('click', ()=>{ if(confirm(t('confirmClear'))){ inv={}; saveInv(); rerenderAll(); } });
