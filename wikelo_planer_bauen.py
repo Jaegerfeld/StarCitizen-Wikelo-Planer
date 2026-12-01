@@ -498,6 +498,7 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
 .res.have{background:var(--w-okbg)}
 .res .nm{flex:1;line-height:1.15}
 .res .nm small{color:var(--w-dim);display:block;font-size:10.5px}
+.res .nm small.invh{color:var(--w-gold2)}
 .res.have .nm{color:var(--ok)}
 .qbox{display:flex;align-items:center;gap:3px}
 .qbtn{width:22px;height:22px;border-radius:5px;border:1px solid var(--w-line);background:var(--w-panel2);
@@ -667,6 +668,9 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
     <label style="padding:6px 12px;color:var(--w-dim);font-size:12px;display:flex;gap:6px;align-items:center">
       <input type="checkbox" id="onlyHave"> <span data-i18n="onlyHave">nur „hab ich" zeigen</span>
     </label>
+    <label id="invSwL" hidden style="padding:0 12px 6px;color:var(--w-dim);font-size:12px;display:flex;gap:6px;align-items:center;min-height:24px" title="">
+      <input type="checkbox" id="invUse"> <span data-i18n="invUse">Inventar einbeziehen</span>
+    </label>
     <div class="scroll" id="resList"></div>
   </aside>
 
@@ -727,7 +731,7 @@ const I18N = {
     btnChangelog:'🆕 Was ist neu?', btnSwap:'Bauplan-Planer', btnSwapHandel:'Handels-Planer', btnGuides:'Guides-Übersicht', clTitle:'Was ist neu?', clGh:'Vollständiges Changelog auf GitHub ↗',
     panelTitle:'Mein Ressourcen-Bestand', quickPh:'⚡ Schnell-Eingabe: z. B. „carinite 50" · Enter',
     quickHint:'„name zahl" setzt · „name +zahl" addiert · nur „name" = +1 · ↑↓ wählen, Enter übernehmen',
-    resSearchPh:'Ressource suchen…', onlyHave:'nur „hab ich" zeigen',
+    resSearchPh:'Ressource suchen…', onlyHave:'nur „hab ich" zeigen', invUse:'Inventar einbeziehen', invTag:'im Inventar', invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Er zählt zusätzlich zu dem, was du hier einträgst.',
     qtyHint:'Menge: Klick auf die Zeile 0↔1 · Shift +10 · Strg +50 · Alt +100 · Knöpfe +/− je 1', qtyHint2:'(Mausrad = hoch/runter, Rechtsklick = minus, gleiche Modifier)',
     lgNow:'sofort', lg1:'1 fehlt', lg2:'2 fehlen', lg3:'3+ fehlen',
     lgEffort:'Aufwand = Gesamtaufwand des Fehlenden (Menge × Beschaffung)',
@@ -758,7 +762,7 @@ const I18N = {
     btnChangelog:'🆕 What\'s new?', btnSwap:'Blueprint Planner', btnSwapHandel:'Trade Planner', btnGuides:'Guides overview', clTitle:'What\'s new?', clGh:'Full changelog on GitHub ↗',
     panelTitle:'My resource stock', quickPh:'⚡ Quick entry: e.g. "carinite 50" · Enter',
     quickHint:'"name number" sets · "name +number" adds · just "name" = +1 · ↑↓ to choose, Enter to apply',
-    resSearchPh:'Search resource…', onlyHave:'show only "have"',
+    resSearchPh:'Search resource…', onlyHave:'show only "have"', invUse:'Include inventory', invTag:'in inventory', invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). It counts on top of what you enter here.',
     qtyHint:'Amount: click the row 0↔1 · Shift +10 · Ctrl +50 · Alt +100 · +/− buttons step 1', qtyHint2:'(wheel = up/down, right-click = minus, same modifiers)',
     lgNow:'now', lg1:'1 missing', lg2:'2 missing', lg3:'3+ missing',
     lgEffort:'Effort = total effort for the missing (amount × sourcing)',
@@ -870,7 +874,7 @@ let DATA = transform(RAW);
 // ---- state ----
 let inv = {};
 let acq = {};   // {mission_name: {reward, ts}} – marked as acquired (by mission_name, stable across refresh)
-let pref = {mode:'aufwand', myRep:0, onlyRep:false, showRetired:false, showAcquired:false, onlyHave:false, lang:'de'};
+let pref = {mode:'aufwand', myRep:0, onlyRep:false, showRetired:false, showAcquired:false, onlyHave:false, invUse:true, lang:'de'};
 let lsInv = null;
 try{ lsInv = JSON.parse(localStorage.getItem(LS_INV)||'null'); }catch(e){}
 if(lsInv && Object.keys(lsInv).length){ inv = lsInv; }
@@ -899,6 +903,20 @@ function saveAcq(){ try{localStorage.setItem(LS_ACQ, JSON.stringify(acq));}catch
 function savePref(){ try{localStorage.setItem(LS_PREF, JSON.stringify(pref));}catch(e){} }
 // Amount of ingredient n in the inventory (0 if none)
 function have(n){ return inv[n]||0; }
+// Inventory of the trade planner / cockpit (same origin, G3): English name -> count and places. It counts on top of
+// the amounts entered here (switch, on); Wikelo asks for no quality, so every band counts.
+const invNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+let INVM=null;
+function invMap(){ if(INVM) return INVM; INVM=new Map();
+  try{ const o=JSON.parse(localStorage.getItem('sc_inventar_v1')||'null');
+    for(const y of (o&&Array.isArray(o.items)?o.items:[])){ if(!(y.c>0)) continue; const k=invNorm(y.en), e=INVM.get(k)||{c:0,pl:{}};
+      e.c+=y.c; e.pl[y.ln||'']=(e.pl[y.ln||'']||0)+y.c; INVM.set(k,e); } }catch(e){}
+  return INVM; }
+// Amount in the inventory (0 with the switch off) and where it lies ("Levski 8 · Area 18 4").
+function invOf(n){ if(pref.invUse===false) return 0; const e=invMap().get(invNorm(n)); return e?e.c:0; }
+function invWhere(n){ const e=invMap().get(invNorm(n)); return e?Object.entries(e.pl).sort((a,b)=>b[1]-a[1]).map(([l,c])=>`${l} ${c}`).join(' · '):''; }
+// Entered here + inventory: what the offers are checked against.
+function total(n){ return have(n)+invOf(n); }
 // Set the amount of ingredient n (rounded, min 0; 0 removes it), persist and re-render
 function setHave(n,q){ q=Math.max(0,Math.round(q||0)); if(q<=0) delete inv[n]; else inv[n]=q; saveInv(); rerenderAll(); }
 // Acquired mark keyed by mission_name (more stable than the position-dependent offer.id)
@@ -931,7 +949,7 @@ function starsOf(raw){ if(raw<=0) return 0; const l=Math.log10(raw);
 function analyze(o){
   let missTypes=0, missQty=0, missing=[], effort=0;
   for(const it of o.recipe){
-    const need=it.qty, has=have(it.name), gap=Math.max(0,need-has);
+    const need=it.qty, has=total(it.name), gap=Math.max(0,need-has);
     if(gap>0){ missTypes++; missQty+=gap; effort+=gap*unitOf(it.name); missing.push({name:it.name, gap, need, has}); }
   }
   const band = missTypes>=3?3:missTypes;
@@ -950,7 +968,7 @@ function renderRes(){
   const groups={};
   for(const [nm,info] of Object.entries(DATA.ingredients)){
     if(q && !nm.toLowerCase().includes(q)) continue;
-    if(onlyHave && !have(nm)) continue;
+    if(onlyHave && !total(nm)) continue;
     (groups[info.src]=groups[info.src]||[]).push([nm,info]);
   }
   let html='';
@@ -958,16 +976,17 @@ function renderRes(){
     const arr=groups[src]; if(!arr||!arr.length) continue;
     html+=`<div class="grp">${esc(srcLabel(src))}</div>`;
     for(const [nm,info] of arr){
-      const v=have(nm);
+      const v=have(nm), iv=invOf(nm);
       const sub = (info.n_offers>1? t('inOffersPl',{n:info.n_offers}) : t('inOffers',{n:info.n_offers}))
         + (info.blueprint?' · '+t('craftTag'):'') + (info.ore?' · '+t('oreTag'):'');
-      html+=`<div class="res ${v?'have':''}" data-n="${esc(nm)}">
+      const ivh = iv? `<small class="invh">+${fmt(iv)} ${esc(t('invTag'))}: ${esc(invWhere(nm))}</small>` : '';
+      html+=`<div class="res ${v||iv?'have':''}" data-n="${esc(nm)}">
         <div class="qbox">
           <button class="qbtn" data-a="dec">−</button>
           <span class="qval ${v?'':'z'}">${v}</span>
           <button class="qbtn" data-a="inc">+</button>
         </div>
-        <div class="nm">${esc(nm)}<small>${esc(sub)}</small></div>
+        <div class="nm">${esc(nm)}<small>${esc(sub)}</small>${ivh}</div>
       </div>`;
     }
   }
@@ -1006,7 +1025,7 @@ function offerCard(o){
   const retired = o.status!=='active';
   const locked = !a.repOk;
   const chips = o.recipe.map(it=>{
-    const need=it.qty, has=have(it.name), ok=has>=need;
+    const need=it.qty, has=total(it.name), ok=has>=need;
     const info=DATA.ingredients[it.name]||{};
     const cr = info.blueprint? '<span class="cr" title="craftbar">🔨</span>':'';
     return `<span class="chip ${ok?'ok':'miss'}" data-n="${esc(it.name)}" ${ok?'':'data-miss="1"'}>
@@ -1102,7 +1121,13 @@ function updateAcqCount(){
   el.title = orphans.length? t('acqOrphan',{n:orphans.length})+': '+orphans.join(', ') : '';
 }
 // Re-render inventory, offers and acquired count
-function rerenderAll(){ renderRes(); renderOffers(); updateAcqCount(); renderInvFile(); }
+function rerenderAll(){ invSw(); renderRes(); renderOffers(); updateAcqCount(); renderInvFile(); }
+// The inventory switch only appears when there is an inventory to include.
+function invSw(){ const l=$('#invSwL'); if(!l) return; l.hidden=!invMap().size; l.title=t('invTip'); $('#invUse').checked=pref.invUse!==false; }
+// New inventory from the trade planner (other tab: storage event; inside the cockpit: sc:inventar on window).
+function invChanged(){ INVM=null; rerenderAll(); }
+window.addEventListener('storage', e=>{ if(e.key==='sc_inventar_v1') invChanged(); });
+window.addEventListener('sc:inventar', invChanged);
 // Which stock file was loaded or written last (browsers give the name only, no full path).
 let INVERR='';
 function fileNote(act,f,n){ INVERR=''; pref.invFile={act,f,n:n||0,t:new Date().toISOString()}; savePref(); renderInvFile(); }
@@ -1209,6 +1234,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('.qadd')) $('#quick
 $('#resSearch').addEventListener('input', renderRes);
 $('#offerSearch').addEventListener('input', renderOffers);
 $('#onlyHave').addEventListener('change', e=>{pref.onlyHave=e.target.checked; savePref(); renderRes();});
+$('#invUse').addEventListener('change', e=>{pref.invUse=e.target.checked; savePref(); rerenderAll();});
 $('#myRep').addEventListener('input', e=>{pref.myRep=+e.target.value||0; savePref(); renderOffers();});
 $('#onlyRep').addEventListener('change', e=>{pref.onlyRep=e.target.checked; savePref(); renderOffers();});
 $('#showRetired').addEventListener('change', e=>{pref.showRetired=e.target.checked; savePref(); renderOffers();});
@@ -1370,7 +1396,7 @@ LANG = pref.lang || 'de';
 applyStaticI18n();
 updateMeta();
 $('#myRep').value=pref.myRep||0; $('#onlyRep').checked=!!pref.onlyRep;
-$('#showRetired').checked=!!pref.showRetired; $('#showAcquired').checked=!!pref.showAcquired; $('#onlyHave').checked=!!pref.onlyHave;
+$('#showRetired').checked=!!pref.showRetired; $('#showAcquired').checked=!!pref.showAcquired; $('#onlyHave').checked=!!pref.onlyHave; invSw();
 $$('#modeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.mode===pref.mode));
 if(!lsInv && Object.keys(inv).length) toast(t('toastPreload'));
 rerenderAll();

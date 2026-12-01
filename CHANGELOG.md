@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.9.0] – 2026-12-01
+
+### Hinzugefügt
+- **Inventar einbeziehen (Stufe G3 des Konzepts „Gegenstände“):** Der Planer liest das Inventar des Handels-Planers bzw. Cockpits (`sc_inventar_v1`, gleiche Herkunft jaegerfeld.github.io, im Cockpit derselbe Speicher) und zählt es zum eingetragenen Bestand dazu. Die Zuordnung läuft über den englischen Namen; 103 von 118 Zutaten stehen im Katalog des Spiels, die übrigen (z. B. MG Scrip, Comp-Boards) nur, wenn sie im Inventar gleich heißen. Jede Zutat zeigt „+N im Inventar“ mit den Orten. Angebote, Chips und „nur hab ich“ rechnen mit der Summe. Wikelo verlangt keine Qualität, also zählt jedes Band.
+  - Schalter **Inventar einbeziehen** (vorgegeben: an), er erscheint, sobald ein Inventar da ist. Änderungen im Inventar erscheinen sofort, auch aus einem anderen Tab.
+
 ## [1.8.0] – 2026-11-30
 
 ### Geändert

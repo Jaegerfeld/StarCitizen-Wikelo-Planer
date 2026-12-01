@@ -10,6 +10,7 @@ The Wikelo Planner shows which offers from **Wikelo's Emporium** you can fulfil 
 - **View:** **By effort** or **By category**, your reputation under **My Wikelo reputation:**, the checkboxes **only reachable rep**, **show retired**, **show acquired** and the field **Filter offers…**.
 - **Inventory:** **💾 Save stock**, **📂 Load stock** and **clear** (asks first).
 - **My resource stock** (left): all ingredients, grouped by how you get them, e.g. Wikelo/Currency, Mining/Ore, Creature/Loot, Craftable (Blueprint). Plus the **Quick entry**, **Search resource…** and **show only "have"**.
+- **Inventory** (from 1.9.0): if you keep an inventory in the trade planner or the player cockpit (Cargo → Inventory), it counts on top of your stock. Each ingredient then shows “+N in inventory: Levski 2 · …”, and the offers use both. The switch **Include inventory** turns it off.
 - **Offers** (right): cards with all ingredients. Green chips you have, red ones are still missing (with "have/need").
 - On a phone (narrow windows) you switch between the tabs **Offers** and **My inventory** at the top.
 
