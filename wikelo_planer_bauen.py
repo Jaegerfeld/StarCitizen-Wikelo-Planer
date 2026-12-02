@@ -533,6 +533,8 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
 .card.b3{border-left-color:var(--w-band3)}
 .card.locked{opacity:.62}
 .card.acquired{opacity:.6}
+.merk-btn{background:var(--w-chip);border:1px solid var(--w-line);color:inherit;border-radius:6px;font:inherit;font-size:12px;min-height:28px;padding:2px 9px;margin-left:8px;cursor:pointer}
+.merk-btn.on{border-color:var(--w-gold2);color:var(--w-gold2);font-weight:600}
 .acq-btn{position:absolute;top:8px;right:8px;z-index:2;background:var(--w-chip);border:1px solid var(--w-line);
   color:var(--w-dim);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;line-height:1.4}
 .acq-btn:hover{border-color:var(--w-gold2);color:var(--w-txt)}
@@ -695,7 +697,8 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
 <script>
 // localStorage keys: inventory, preferences, cached refreshed raw data, acquired marks
 const LS_INV = 'sc_wikelo_inv_v1', LS_PREF = 'sc_wikelo_pref_v1', LS_RAW = 'sc_wikelo_raw_v2';
-const LS_ACQ = 'sc_wikelo_acq_v1';   // offers marked as acquired (key = mission_name, stable)
+const LS_ACQ = 'sc_wikelo_acq_v1';
+const LS_MERK = 'sc_wikelo_merk_v1';   // offers whose missing ingredients become reminders (key = mission_name)   // offers marked as acquired (key = mission_name, stable)
 const RAW_BAKED = JSON.parse(document.getElementById('wikelo-raw').textContent);
 
 // ===== Preparation logic – the ONE source of truth (offline build and in-app refresh alike) =====
@@ -737,7 +740,7 @@ const I18N = {
     lgEffort:'Aufwand = Gesamtaufwand des Fehlenden (Menge × Beschaffung)',
     tip:'Menge links: Klick 0↔1 · Shift +10 · Strg +50 · Alt +100 (Mausrad/Rechtsklick in denselben Schritten)',
     marked:'{n} markiert', inOffers:'in {n} Angebot', inOffersPl:'in {n} Angeboten', craftTag:'craftbar', oreTag:'Erz',
-    acqBtnMark:'✓ erworben', acqBtnUnmark:'↩ zurück',
+    acqBtnMark:'✓ erworben', acqBtnUnmark:'↩ zurück', merkBtn:'merken', merkTip:'Fehlende Zutaten dieses Angebots als Merker: im Cockpit unter „Zu erledigen“, mit Kaufort, wo es einen gibt. Sie folgen deinem Bestand von selbst.',
     acqBtnMarkTitle:'Als erworben markieren und ausblenden', acqBtnUnmarkTitle:'Markierung entfernen (wieder einblenden)',
     acqCount:'({n} erworben)', acqOrphan:'{n} erworben, aber nicht mehr in den Daten',
     toastAcq:'als erworben markiert – ausgeblendet', toastUnacq:'wieder eingeblendet',
@@ -768,7 +771,7 @@ const I18N = {
     lgEffort:'Effort = total effort for the missing (amount × sourcing)',
     tip:'Amount on the left: click 0↔1 · Shift +10 · Ctrl +50 · Alt +100 (wheel/right-click in the same steps)',
     marked:'{n} marked', inOffers:'in {n} offer', inOffersPl:'in {n} offers', craftTag:'craftable', oreTag:'ore',
-    acqBtnMark:'✓ acquired', acqBtnUnmark:'↩ undo',
+    acqBtnMark:'✓ acquired', acqBtnUnmark:'↩ undo', merkBtn:'remember', merkTip:'Missing ingredients of this offer as reminders: in the cockpit under “To do”, with a buy place where there is one. They follow your stock by themselves.',
     acqBtnMarkTitle:'Mark as acquired and hide', acqBtnUnmarkTitle:'Remove mark (show again)',
     acqCount:'({n} acquired)', acqOrphan:'{n} acquired but no longer in the data',
     toastAcq:'marked as acquired – hidden', toastUnacq:'shown again',
@@ -917,6 +920,25 @@ function invOf(n){ if(pref.invUse===false) return 0; const e=invMap().get(invNor
 function invWhere(n){ const e=invMap().get(invNorm(n)); return e?Object.entries(e.pl).sort((a,b)=>b[1]-a[1]).map(([l,c])=>`${l} ${c}`).join(' · '):''; }
 // Entered here + inventory: what the offers are checked against.
 function total(n){ return have(n)+invOf(n); }
+// Cheapest buy place per commodity from the trade planner's published data (same origin, also in the cockpit);
+// offline or unreachable: reminders go without a place. kp = aUEC per SCU, ko = shop (place), ks = system.
+let KAUF=null, KAUFP=null;
+function kaufLoad(cb){if(KAUF){cb&&cb(); return;} if(!KAUFP) KAUFP=fetch(location.origin+'/StarCitizen-Handels-Planer/data.json').then(r=>r.ok?r.json():null)
+  .then(d=>{KAUF=new Map(); for(const w of (d&&Array.isArray(d.wares)?d.wares:[])) if(w&&w.w&&w.ko&&w.kp>0) KAUF.set(String(w.w).toLowerCase().replace(/[^a-z0-9]/g,''),w);}).catch(()=>{KAUF=new Map();});
+  KAUFP.then(()=>cb&&cb());}
+const kaufOf=n=>KAUF?KAUF.get(String(n||'').toLowerCase().replace(/[^a-z0-9]/g,''))||null:null;
+// G3-D5/D6: offers marked "remember" (only inside the cockpit, where window.SCData keeps reminders): their missing
+// ingredients, summed over all marked offers, become reminders that follow stock and marks by themselves.
+let MERK={}; try{ MERK=JSON.parse(localStorage.getItem(LS_MERK)||'{}')||{}; }catch(e){ MERK={}; }
+function saveMerk(){ try{localStorage.setItem(LS_MERK, JSON.stringify(MERK));}catch(e){} }
+function syncMerk(){ if(!window.SCData) return; const need={}, by={};
+  for(const o of DATA.offers){ if(!MERK[o.mission]||isAcq(o)) continue;
+    for(const it of o.recipe){ need[it.name]=(need[it.name]||0)+it.qty; (by[it.name]=by[it.name]||[]).push(String(o.reward||o.mission).split(';')[0].trim()); } }
+  if(Object.keys(need).length&&!KAUF){ kaufLoad(syncMerk); return; }
+  const list=[]; for(const [n,q] of Object.entries(need)){ const gap=q-total(n); if(gap<=0) continue; const k=kaufOf(n);
+    list.push({key:n, text:`${n}: ${LANG==='de'?'noch':'left'} ${fmt(gap)} · Wikelo (${by[n].slice(0,2).join(', ')}${by[n].length>2?' …':''})`,
+      ...(k?{shop:`${k.ko} (${k.ks})`, price:Math.round(k.kp*gap/100)}:{})}); }
+  SCData.syncAuto('wk',null,list); }
 // Set the amount of ingredient n (rounded, min 0; 0 removes it), persist and re-render
 function setHave(n,q){ q=Math.max(0,Math.round(q||0)); if(q<=0) delete inv[n]; else inv[n]=q; saveInv(); rerenderAll(); }
 // Acquired mark keyed by mission_name (more stable than the position-dependent offer.id)
@@ -1058,7 +1080,7 @@ function offerCard(o){
     <div class="chips">${chips}</div>
     ${detHtml}
     <div class="foot">
-      <span>${a.missing.length?`<span class="tog">${t('getMissing')} ▾</span>`:`<span style="color:var(--w-ok)">${t('complete')}</span>`}</span>
+      <span>${a.missing.length?`<span class="tog">${t('getMissing')} ▾</span>`:`<span style="color:var(--w-ok)">${t('complete')}</span>`}${window.SCData&&(a.missing.length||MERK[o.mission])?` <button type="button" class="merk-btn${MERK[o.mission]?' on':''}" aria-pressed="${!!MERK[o.mission]}" title="${esc(t('merkTip'))}">☑ ${t('merkBtn')}</button>`:''}</span>
       <span style="display:flex;gap:8px;align-items:center">${dots} ${retBadge} ${rewBadge} ${repBadge}</span>
     </div>
   </div>`;
@@ -1121,7 +1143,7 @@ function updateAcqCount(){
   el.title = orphans.length? t('acqOrphan',{n:orphans.length})+': '+orphans.join(', ') : '';
 }
 // Re-render inventory, offers and acquired count
-function rerenderAll(){ invSw(); renderRes(); renderOffers(); updateAcqCount(); renderInvFile(); }
+function rerenderAll(){ invSw(); renderRes(); renderOffers(); updateAcqCount(); renderInvFile(); syncMerk(); }
 // The inventory switch only appears when there is an inventory to include.
 function invSw(){ const l=$('#invSwL'); if(!l) return; l.hidden=!invMap().size; l.title=t('invTip'); $('#invUse').checked=pref.invUse!==false; }
 // New inventory from the trade planner (other tab: storage event; inside the cockpit: sc:inventar on window).
@@ -1210,6 +1232,8 @@ $('#resList').addEventListener('wheel', e=>{
 
 // ---- events: offers ----
 $('#offers').addEventListener('click', e=>{
+  const mb=e.target.closest('.merk-btn');
+  if(mb){ const card=mb.closest('.card'), k=card&&card.dataset.mkey; if(!k) return; if(MERK[k]) delete MERK[k]; else MERK[k]=true; saveMerk(); rerenderAll(); return; }
   const ab=e.target.closest('.acq-btn');
   if(ab){ const card=ab.closest('.card'); if(card) toggleAcq(card.dataset.mkey); return; }
   const tog=e.target.closest('.tog');

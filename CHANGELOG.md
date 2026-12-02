@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.10.0] – 2026-12-02
+
+### Hinzugefügt
+- **Angebote merken (Rest von Stufe G3):** Auf Angebotskarten mit fehlenden Zutaten gibt es im Spieler-Cockpit den Knopf **☑ merken**. Die fehlenden Zutaten aller gemerkten Angebote, summiert und gegen Bestand plus Inventar gerechnet, werden Merker („Basketball: noch 1 · Wikelo (R97 „Crimson Camo“ Shotgun)“), mit Kaufort und Preis, wo der Handels-Planer einen kennt. Sie folgen dem Bestand (`SCData.syncAuto`). Erworbene Angebote zählen nicht mit. Abschalten nimmt die offenen Merker weg.
+
 ## [1.9.0] – 2026-12-01
 
 ### Hinzugefügt

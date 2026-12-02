@@ -12,6 +12,7 @@ Der Wikelo-Planer zeigt dir, welche Angebote von **Wikelo's Emporium** du mit de
 - **Mein Ressourcen-Bestand** (links): alle Zutaten, gruppiert nach Beschaffung, z. B. Wikelo/Währung, Mining/Erz, Creature/Loot, Craftbar (Bauplan). Dazu die **Schnell-Eingabe**, **Ressource suchen…** und **nur „hab ich" zeigen**.
 - **Angebote** (rechts): Karten mit allen Zutaten. Grüne Chips hast du, rote fehlen noch (mit „hast/braucht").
 - **Inventar** (ab 1.9.0): Führst du im Handels-Planer oder im Spieler-Cockpit ein Inventar (Fracht → Inventar), zählt es zu deinem Bestand dazu. Bei jeder Zutat steht dann „+N im Inventar: Levski 2 · …“, und die Angebote rechnen mit beidem. Der Schalter **Inventar einbeziehen** schaltet das ab.
+- **Merken** (ab 1.10.0, nur im Spieler-Cockpit): Auf jeder Angebotskarte mit fehlenden Zutaten steht **☑ merken**. Für alle gemerkten Angebote stehen die fehlenden Zutaten zusammengezählt im Cockpit unter **Zu erledigen**, mit Kaufort, wo der Handels-Planer einen kennt (bei den meisten Wikelo-Zutaten nicht). Die Merker folgen deinem Bestand von selbst.
 - Am Handy (schmale Fenster) wechselst du oben zwischen den Reitern **Angebote** und **Mein Bestand**.
 
 ### Häufige Handgriffe
