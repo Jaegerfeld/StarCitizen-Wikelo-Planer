@@ -49,6 +49,8 @@ Voraussetzung: **Python 3.9+**, **keine** externen Pakete (nur Standardbibliothe
 - **Bauplan-Rezepte:** [star-head.de](https://star-head.de) (offene API)
 - **Erz-Preise:** [star-head.de](https://star-head.de) (Verkaufspreise je Shop mit Ort; dieselbe Quelle wie im Handels-Planer)
 
+Alle Quellen mit Bedingungen: [QUELLEN.md](QUELLEN.md).
+
 Die Daten sind patch-abhängig und rotieren – im Zweifel im Spiel gegenprüfen.
 
 ## Experimentell
@@ -58,8 +60,8 @@ Derzeit zurückgestellt, weil das SC-Inventar nur Icons ohne Namen zeigt; Detail
 
 ## Haftung
 
-Inoffizielles Fan-Tool. Nicht mit der Cloud Imperium Games Corporation verbunden oder von ihr
-unterstützt. Star Citizen® ist eine Marke von CIG. Alle Angaben ohne Gewähr.
+Inoffizielle Fan-Seite. Nicht mit der Cloud Imperium Games Corporation verbunden oder von ihr
+unterstützt. Star Citizen® ist eine Marke von CIG; Spielinhalte © CIG. Alle Angaben ohne Gewähr.
 
 ## KI-Hinweis
 

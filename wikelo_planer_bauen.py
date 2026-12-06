@@ -687,6 +687,7 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
     </div>
     <div id="offers" style="margin-top:12px"></div>
   </section>
+  <p class="wk-fan" style="margin:18px 0 0;font-size:12px;color:var(--muted)"><!--WK_FAN--> · <a href="https://github.com/Jaegerfeld/StarCitizen-Wikelo-Planer/blob/main/QUELLEN.md" target="_blank" rel="noopener" style="color:inherit"><!--WK_QL--></a></p>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -1459,6 +1460,8 @@ def fill_header(html):
         version=VERSION, refresh=refresh, data='<span id="meta"></span>',
         lang=kz.lang_seg("langSeg"))
     html = html.replace("<!--FH_HEADER-->", head).replace("<!--FH_FONTS-->", sd.FONTS)
+    html = html.replace("<!--WK_FAN-->", kz.bi("Inoffizielle Fan-Seite, nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von CIG; Spielinhalte © CIG. Alle Angaben ohne Gewähr.", "This is an unofficial Fansite, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of CIG; game content © CIG. No guarantee."))
+    html = html.replace("<!--WK_QL-->", kz.bi("alle Quellen", "all sources"))
     html = html.replace("/*FH_CSS*/", kz.CSS + sd.CSS).replace("/*FH_JS*/", kz.JS + sd.JS)
     return html.replace("<!--FH_DIALOG-->", kz.dialog_html("wikelo", VERSION) + "\n"
                         + kz.changelog_script(OUTDIR / "CHANGELOG.md"))

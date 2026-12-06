@@ -49,6 +49,8 @@ Requires **Python 3.9+**, **no external packages** (standard library only). Prod
 - **Blueprint recipes:** [star-head.de](https://star-head.de) (open API)
 - **Ore prices:** [star-head.de](https://star-head.de) (shop sell prices with location; same source as the Handels-Planer)
 
+All sources with their terms: [QUELLEN.md](QUELLEN.md).
+
 Data is patch-dependent and rotates — verify in-game when in doubt.
 
 ## Experimental
@@ -58,7 +60,7 @@ OCR. Currently on hold because the SC inventory shows icons without names; detai
 
 ## Disclaimer
 
-Unofficial fan tool. Not affiliated with or endorsed by the Cloud Imperium Games Corporation.
+This is an unofficial Fansite. Not affiliated with or endorsed by the Cloud Imperium Games Corporation.
 Star Citizen® is a trademark of CIG. All data provided without warranty.
 
 ## AI note

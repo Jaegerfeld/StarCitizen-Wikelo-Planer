@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.10.1] – 2026-12-06
+
+### Geändert
+- Quellenangaben nachgezogen: neue Datei `QUELLEN.md` (Daten, Bedingungen, Schriften), aus README und Seitenfuß verlinkt.
+- Fan-Hinweis im Wortlaut der RSI-Nutzungsbedingungen („Inoffizielle Fan-Seite … Spielinhalte © CIG“). Bisher hatte die Seite keinen solchen Hinweis.
+
 ## [1.10.0] – 2026-12-02
 
 ### Hinzugefügt
