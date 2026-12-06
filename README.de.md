@@ -60,8 +60,7 @@ Derzeit zurückgestellt, weil das SC-Inventar nur Icons ohne Namen zeigt; Detail
 
 ## Haftung
 
-Inoffizielle Fan-Seite. Nicht mit der Cloud Imperium Games Corporation verbunden oder von ihr
-unterstützt. Star Citizen® ist eine Marke von CIG; Spielinhalte © CIG. Alle Angaben ohne Gewähr.
+This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Angaben ohne Gewähr.
 
 ## KI-Hinweis
 
