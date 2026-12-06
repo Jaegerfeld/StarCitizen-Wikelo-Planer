@@ -1460,7 +1460,7 @@ def fill_header(html):
         version=VERSION, refresh=refresh, data='<span id="meta"></span>',
         lang=kz.lang_seg("langSeg"))
     html = html.replace("<!--FH_HEADER-->", head).replace("<!--FH_FONTS-->", sd.FONTS)
-    html = html.replace("<!--WK_FAN-->", kz.bi("Inoffizielle Fan-Seite, nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von CIG; Spielinhalte © CIG. Alle Angaben ohne Gewähr.", "This is an unofficial Fansite, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of CIG; game content © CIG. No guarantee."))
+    html = html.replace("<!--WK_FAN-->", kz.bi("This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Angaben ohne Gewähr.", "This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. No guarantee."))
     html = html.replace("<!--WK_QL-->", kz.bi("alle Quellen", "all sources"))
     html = html.replace("/*FH_CSS*/", kz.CSS + sd.CSS).replace("/*FH_JS*/", kz.JS + sd.JS)
     return html.replace("<!--FH_DIALOG-->", kz.dialog_html("wikelo", VERSION) + "\n"
