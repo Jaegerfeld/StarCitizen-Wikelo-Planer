@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.11.0] – 2026-12-10
+
+### Hinzugefügt
+- **Knopf „⇄ Mit Lager abgleichen“** im Bestand-Bereich (nur sichtbar, wenn ein Inventar aus Handels-Planer bzw. Cockpit vorliegt): übernimmt die Lagermengen jeder Wikelo-Zutat in „Mein Ressourcen-Bestand“. Was im Lager liegt, ersetzt die eingetragene Zahl; Zutaten ohne Lagereintrag bleiben wie eingetragen. Danach zeigt ein Hinweis „N übernommen, M geändert“ mit **Rückgängig**. Abgeglichen wird nur auf Knopfdruck.
+
+### Geändert
+- Der Schalter **Inventar einbeziehen** entfällt: Das Lager zählt nicht mehr zusätzlich zum Bestand, sondern kommt über den Abgleich hinein – so zählt nichts doppelt. Bei jeder Zutat steht weiter, was davon wo im Lager liegt („12 im Lager: Levski 8 · …“).
+
 ## [1.10.2] – 2026-12-06
 
 ### Geändert

@@ -576,6 +576,8 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
   border:1px solid var(--w-gold2);color:var(--w-txt);padding:9px 16px;border-radius:8px;z-index:50;
   opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.toast.act{pointer-events:auto;display:flex;gap:12px;align-items:center}
+.toast .tbtn{min-height:28px;padding:3px 12px}
 /* Changelog modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:none;
   align-items:center;justify-content:center;padding:20px}
@@ -644,6 +646,7 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
       <button class="btn prim" id="btnSave" data-i18n="btnSave" data-i18n-title="btnSaveTitle" title="Klick: speichern · Rechtsklick: Speicherort neu wählen">💾 Bestand speichern</button>
       <button class="btn" id="btnLoad" data-i18n="btnLoad">📂 Bestand laden</button>
       <span class="meta invfile" id="invFile" role="status"></span>
+      <button class="btn" id="btnSync" hidden data-i18n="btnSync" data-i18n-title="btnSyncTitle" title="">⇄ Mit Lager abgleichen</button>
       <span class="wsep" aria-hidden="true"></span>
       <button class="btn danger" id="btnReset" data-i18n="btnReset">leeren</button>
       <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
@@ -669,9 +672,6 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px;align-it
     </div>
     <label style="padding:6px 12px;color:var(--w-dim);font-size:12px;display:flex;gap:6px;align-items:center">
       <input type="checkbox" id="onlyHave"> <span data-i18n="onlyHave">nur „hab ich" zeigen</span>
-    </label>
-    <label id="invSwL" hidden style="padding:0 12px 6px;color:var(--w-dim);font-size:12px;display:flex;gap:6px;align-items:center;min-height:24px" title="">
-      <input type="checkbox" id="invUse"> <span data-i18n="invUse">Inventar einbeziehen</span>
     </label>
     <div class="scroll" id="resList"></div>
   </aside>
@@ -735,7 +735,7 @@ const I18N = {
     btnChangelog:'🆕 Was ist neu?', btnSwap:'Bauplan-Planer', btnSwapHandel:'Handels-Planer', btnGuides:'Guides-Übersicht', clTitle:'Was ist neu?', clGh:'Vollständiges Changelog auf GitHub ↗',
     panelTitle:'Mein Ressourcen-Bestand', quickPh:'⚡ Schnell-Eingabe: z. B. „carinite 50" · Enter',
     quickHint:'„name zahl" setzt · „name +zahl" addiert · nur „name" = +1 · ↑↓ wählen, Enter übernehmen',
-    resSearchPh:'Ressource suchen…', onlyHave:'nur „hab ich" zeigen', invUse:'Inventar einbeziehen', invTag:'im Inventar', invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Er zählt zusätzlich zu dem, was du hier einträgst.',
+    resSearchPh:'Ressource suchen…', onlyHave:'nur „hab ich" zeigen', invTag:'im Lager', btnSync:'⇄ Mit Lager abgleichen', btnSyncTitle:'Übernimmt die Mengen aus deinen Lagern (Inventar des Handels-Planers bzw. Cockpits, Fracht → Inventar) in den Bestand. Was nicht im Lager liegt, bleibt wie eingetragen.', toastSync:'{n} aus dem Lager übernommen, {m} geändert', toastSyncNone:'Keine Wikelo-Zutat im Lager gefunden', undo:'Rückgängig', toastUndone:'Abgleich rückgängig gemacht',
     qtyHint:'Menge: Klick auf die Zeile 0↔1 · Shift +10 · Strg +50 · Alt +100 · Knöpfe +/− je 1', qtyHint2:'(Mausrad = hoch/runter, Rechtsklick = minus, gleiche Modifier)',
     lgNow:'sofort', lg1:'1 fehlt', lg2:'2 fehlen', lg3:'3+ fehlen',
     lgEffort:'Aufwand = Gesamtaufwand des Fehlenden (Menge × Beschaffung)',
@@ -766,7 +766,7 @@ const I18N = {
     btnChangelog:'🆕 What\'s new?', btnSwap:'Blueprint Planner', btnSwapHandel:'Trade Planner', btnGuides:'Guides overview', clTitle:'What\'s new?', clGh:'Full changelog on GitHub ↗',
     panelTitle:'My resource stock', quickPh:'⚡ Quick entry: e.g. "carinite 50" · Enter',
     quickHint:'"name number" sets · "name +number" adds · just "name" = +1 · ↑↓ to choose, Enter to apply',
-    resSearchPh:'Search resource…', onlyHave:'show only "have"', invUse:'Include inventory', invTag:'in inventory', invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). It counts on top of what you enter here.',
+    resSearchPh:'Search resource…', onlyHave:'show only "have"', invTag:'in storage', btnSync:'⇄ Sync with storage', btnSyncTitle:'Takes the amounts in your storage (inventory of the trade planner or cockpit, Cargo → Inventory) into your stock. Anything not in storage stays as entered.', toastSync:'{n} taken from storage, {m} changed', toastSyncNone:'No Wikelo ingredient found in storage', undo:'Undo', toastUndone:'Sync undone',
     qtyHint:'Amount: click the row 0↔1 · Shift +10 · Ctrl +50 · Alt +100 · +/− buttons step 1', qtyHint2:'(wheel = up/down, right-click = minus, same modifiers)',
     lgNow:'now', lg1:'1 missing', lg2:'2 missing', lg3:'3+ missing',
     lgEffort:'Effort = total effort for the missing (amount × sourcing)',
@@ -878,7 +878,7 @@ let DATA = transform(RAW);
 // ---- state ----
 let inv = {};
 let acq = {};   // {mission_name: {reward, ts}} – marked as acquired (by mission_name, stable across refresh)
-let pref = {mode:'aufwand', myRep:0, onlyRep:false, showRetired:false, showAcquired:false, onlyHave:false, invUse:true, lang:'de'};
+let pref = {mode:'aufwand', myRep:0, onlyRep:false, showRetired:false, showAcquired:false, onlyHave:false, lang:'de'};
 let lsInv = null;
 try{ lsInv = JSON.parse(localStorage.getItem(LS_INV)||'null'); }catch(e){}
 if(lsInv && Object.keys(lsInv).length){ inv = lsInv; }
@@ -916,11 +916,12 @@ function invMap(){ if(INVM) return INVM; INVM=new Map();
     for(const y of (o&&Array.isArray(o.items)?o.items:[])){ if(!(y.c>0)) continue; const k=invNorm(y.en), e=INVM.get(k)||{c:0,pl:{}};
       e.c+=y.c; e.pl[y.ln||'']=(e.pl[y.ln||'']||0)+y.c; INVM.set(k,e); } }catch(e){}
   return INVM; }
-// Amount in the inventory (0 with the switch off) and where it lies ("Levski 8 · Area 18 4").
-function invOf(n){ if(pref.invUse===false) return 0; const e=invMap().get(invNorm(n)); return e?e.c:0; }
+// Amount in storage and where it lies ("Levski 8 · Area 18 4"); shown only. It enters the stock by "sync with
+// storage" (button), so nothing counts twice.
+function invOf(n){ const e=invMap().get(invNorm(n)); return e?e.c:0; }
 function invWhere(n){ const e=invMap().get(invNorm(n)); return e?Object.entries(e.pl).sort((a,b)=>b[1]-a[1]).map(([l,c])=>`${l} ${c}`).join(' · '):''; }
-// Entered here + inventory: what the offers are checked against.
-function total(n){ return have(n)+invOf(n); }
+// What the offers are checked against: the stock (storage enters it only through the sync button).
+function total(n){ return have(n); }
 // Cheapest buy place per commodity from the trade planner's published data (same origin, also in the cockpit);
 // offline or unreachable: reminders go without a place. kp = aUEC per SCU, ko = shop (place), ks = system.
 let KAUF=null, KAUFP=null;
@@ -956,7 +957,10 @@ function toggleAcq(mkey){
 // DOM shortcuts: first match / all matches as array
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // Show a short status message at the bottom for 1.8 s
-function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
+function toast(m, act){ const t=$('#toast'); t.textContent=m; t.classList.toggle('act',!!act);
+  if(act){ const b=document.createElement('button'); b.className='btn tbtn'; b.type='button'; b.textContent=act.label;
+    b.addEventListener('click',()=>{ t.classList.remove('show','act'); clearTimeout(t._t); act.fn(); }); t.append(b); }
+  t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show','act'),act?8000:1800); }
 // Escape text for safe insertion into HTML
 function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 // Format a number with German thousands separators
@@ -1002,7 +1006,7 @@ function renderRes(){
       const v=have(nm), iv=invOf(nm);
       const sub = (info.n_offers>1? t('inOffersPl',{n:info.n_offers}) : t('inOffers',{n:info.n_offers}))
         + (info.blueprint?' · '+t('craftTag'):'') + (info.ore?' · '+t('oreTag'):'');
-      const ivh = iv? `<small class="invh">+${fmt(iv)} ${esc(t('invTag'))}: ${esc(invWhere(nm))}</small>` : '';
+      const ivh = iv? `<small class="invh">${fmt(iv)} ${esc(t('invTag'))}: ${esc(invWhere(nm))}</small>` : '';
       html+=`<div class="res ${v||iv?'have':''}" data-n="${esc(nm)}">
         <div class="qbox">
           <button class="qbtn" data-a="dec">−</button>
@@ -1146,7 +1150,15 @@ function updateAcqCount(){
 // Re-render inventory, offers and acquired count
 function rerenderAll(){ invSw(); renderRes(); renderOffers(); updateAcqCount(); renderInvFile(); syncMerk(); }
 // The inventory switch only appears when there is an inventory to include.
-function invSw(){ const l=$('#invSwL'); if(!l) return; l.hidden=!invMap().size; l.title=t('invTip'); $('#invUse').checked=pref.invUse!==false; }
+function invSw(){ const b=$('#btnSync'); if(b) b.hidden=!invMap().size; }
+// Sync with storage: every Wikelo ingredient lying in storage takes its storage amount; the rest stays as entered.
+// The previous stock can be restored from the notice ("undo").
+function syncLager(){ INVM=null; const before=Object.assign({}, inv); let n=0, m=0;
+  for(const nm of Object.keys(DATA.ingredients)){ const e=invMap().get(invNorm(nm)); if(!e||!(e.c>0)) continue;
+    n++; if(inv[nm]!==e.c){ m++; inv[nm]=e.c; } }
+  if(!n){ toast(t('toastSyncNone')); return; }
+  saveInv(); rerenderAll();
+  toast(t('toastSync',{n,m}), m? {label:t('undo'), fn:()=>{ inv=before; saveInv(); rerenderAll(); toast(t('toastUndone')); }} : null); }
 // New inventory from the trade planner (other tab: storage event; inside the cockpit: sc:inventar on window).
 function invChanged(){ INVM=null; rerenderAll(); }
 window.addEventListener('storage', e=>{ if(e.key==='sc_inventar_v1') invChanged(); });
@@ -1259,7 +1271,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('.qadd')) $('#quick
 $('#resSearch').addEventListener('input', renderRes);
 $('#offerSearch').addEventListener('input', renderOffers);
 $('#onlyHave').addEventListener('change', e=>{pref.onlyHave=e.target.checked; savePref(); renderRes();});
-$('#invUse').addEventListener('change', e=>{pref.invUse=e.target.checked; savePref(); rerenderAll();});
+$('#btnSync').addEventListener('click', syncLager);
 $('#myRep').addEventListener('input', e=>{pref.myRep=+e.target.value||0; savePref(); renderOffers();});
 $('#onlyRep').addEventListener('change', e=>{pref.onlyRep=e.target.checked; savePref(); renderOffers();});
 $('#showRetired').addEventListener('change', e=>{pref.showRetired=e.target.checked; savePref(); renderOffers();});
