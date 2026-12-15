@@ -63,7 +63,10 @@ Same standard as situation-report.
   (shown next to the page title). Bump: patch = fixes/wording, minor = features, major = breaking.
 - Keep a **[CHANGELOG.md](CHANGELOG.md)** in the *Keep a Changelog* format; one entry per
   release. It is baked into the page and shown in the "What's new?" dialog, so update it
-  **before** the final build.
+  **before** the final build. Its English twin is **[CHANGELOG.en.md](CHANGELOG.en.md)**: every
+  release goes into both files; the build stops if they list different releases.
+  [`changelog_en.py`](changelog_en.py) shows the text of the page language and is byte-identical
+  in all five repos, like the shared files above.
 
 ## Branches & deploy
 
