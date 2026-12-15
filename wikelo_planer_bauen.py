@@ -879,7 +879,8 @@ let DATA = transform(RAW);
 // ---- state ----
 let inv = {};
 let acq = {};   // {mission_name: {reward, ts}} – marked as acquired (by mission_name, stable across refresh)
-let pref = {mode:'aufwand', myRep:0, onlyRep:false, showRetired:false, showAcquired:false, onlyHave:false, lang:'de'};
+// Until a language has been chosen, follow the browser: German for German browsers, English for all others.
+let pref = {mode:'aufwand', myRep:0, onlyRep:false, showRetired:false, showAcquired:false, onlyHave:false, lang:/^de/i.test(navigator.language||'')?'de':'en'};
 let lsInv = null;
 try{ lsInv = JSON.parse(localStorage.getItem(LS_INV)||'null'); }catch(e){}
 if(lsInv && Object.keys(lsInv).length){ inv = lsInv; }

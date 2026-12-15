@@ -6,7 +6,7 @@ The Wikelo Planner shows which offers from **Wikelo's Emporium** you can fulfil 
 
 ### Areas
 
-- **Header:** language **DE | EN**, **Light / Dark**, **🆕 What's new?**, **🔄 Load latest build (GitHub)** and **More tools**. The data line shows the patch, the data date and the number of offers.
+- **Header:** language **DE | EN**, **Light / Dark**, **🆕 What's new?**, **🔄 Load latest build (GitHub)** and **More tools**. The data line shows the patch, the data date and the number of offers. Until you choose one, the page follows your browser's language.
 - **View:** **By effort** or **By category**, your reputation under **My Wikelo reputation:**, the checkboxes **only reachable rep**, **show retired**, **show acquired** and the field **Filter offers…**.
 - **Inventory:** **💾 Save stock**, **📂 Load stock** and **clear** (asks first).
 - **My resource stock** (left): all ingredients, grouped by how you get them, e.g. Wikelo/Currency, Mining/Ore, Creature/Loot, Craftable (Blueprint). Plus the **Quick entry**, **Search resource…** and **show only "have"**.

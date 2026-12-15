@@ -6,7 +6,7 @@ Der Wikelo-Planer zeigt dir, welche Angebote von **Wikelo's Emporium** du mit de
 
 ### Bereiche
 
-- **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **🆕 Was ist neu?**, **🔄 Neuesten Stand laden (GitHub)** und **Weitere Tools**. Die Datenzeile nennt Patch, Datenstand und Zahl der Angebote.
+- **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **🆕 Was ist neu?**, **🔄 Neuesten Stand laden (GitHub)** und **Weitere Tools**. Die Datenzeile nennt Patch, Datenstand und Zahl der Angebote. Solange du nichts gewählt hast, gilt die Sprache deines Browsers.
 - **Ansicht:** **Nach Aufwand** oder **Nach Artikelgruppe**, dein Ruf unter **Mein Wikelo-Ruf:**, die Häkchen **nur erfüllbarer Ruf**, **zurückgezogene zeigen**, **erworbene zeigen** und das Feld **Angebote filtern…**.
 - **Bestand:** **💾 Bestand speichern**, **📂 Bestand laden** und **leeren** (mit Rückfrage).
 - **Mein Ressourcen-Bestand** (links): alle Zutaten, gruppiert nach Beschaffung, z. B. Wikelo/Währung, Mining/Erz, Creature/Loot, Craftbar (Bauplan). Dazu die **Schnell-Eingabe**, **Ressource suchen…** und **nur „hab ich" zeigen**.
