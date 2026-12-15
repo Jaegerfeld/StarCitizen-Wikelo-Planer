@@ -52,6 +52,7 @@ import sys
 import time
 import urllib.request
 
+import changelog_en as ce
 import kopfzeile as kz
 import sc_design as sd
 
@@ -1475,8 +1476,7 @@ def fill_header(html):
     html = html.replace("<!--WK_FAN-->", kz.bi("This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Angaben ohne Gewähr.", "This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. No guarantee."))
     html = html.replace("<!--WK_QL-->", kz.bi("alle Quellen", "all sources"))
     html = html.replace("/*FH_CSS*/", kz.CSS + sd.CSS).replace("/*FH_JS*/", kz.JS + sd.JS)
-    return html.replace("<!--FH_DIALOG-->", kz.dialog_html("wikelo", VERSION) + "\n"
-                        + kz.changelog_script(OUTDIR / "CHANGELOG.md"))
+    return html.replace("<!--FH_DIALOG-->", ce.whats_new("wikelo", VERSION, OUTDIR))
 
 
 def main():
